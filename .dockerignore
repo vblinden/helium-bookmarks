@@ -1,0 +1,7 @@
+.git
+extension
+backend/node_modules
+backend/public/build
+backend/public/hot
+backend/storage/database.sqlite*
+backend/.env
