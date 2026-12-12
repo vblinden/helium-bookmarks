@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Helium Bookmarks Sync</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="icons/icon128.png" alt="" width="44" height="44" />
+        <div>
+          <h1>Helium Bookmarks</h1>
+          <p id="subtitle" class="status-line"><span class="dot"></span><span id="subtitle-text">Loading…</span></p>
+        </div>
+      </header>
+
+      <p id="error" class="error hidden" role="alert"></p>
+
+      <section id="setup" class="card hidden">
+        <p>
+          Your bookmarks are encrypted on this device before they're uploaded. A 24-word sync phrase
+          is your login and your encryption key.
+        </p>
+        <div class="actions stacked">
+          <button id="create" type="button">Set up sync</button>
+          <button id="show-join" type="button" class="secondary">I have a sync phrase</button>
+        </div>
+      </section>
+
+      <section id="reveal" class="card hidden">
+        <p class="warn">
+          Write these words down. They're the only way to add a device, and nobody can reset them.
+        </p>
+        <p id="phrase-grid" class="phrase"></p>
+        <button id="copy-phrase" type="button" class="secondary full">Copy phrase</button>
+        <label class="check">
+          <input id="saved-check" type="checkbox" />
+          I saved my sync phrase somewhere safe
+        </label>
+        <div class="actions stacked">
+          <button id="confirm-phrase" type="button" disabled>Start syncing</button>
+          <button id="cancel-setup" type="button" class="ghost">Cancel</button>
+        </div>
+      </section>
+
+      <section id="join-panel" class="card hidden">
+        <p>Enter the sync phrase from your other device.</p>
+        <textarea
+          id="phrase-input"
+          rows="4"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="word1 word2 word3 …"
+        ></textarea>
+        <p id="phrase-hint" class="hint">0 / 24 words</p>
+        <p class="note">Bookmarks already on this device are merged with your synced bookmarks.</p>
+        <div class="actions stacked">
+          <button id="join-submit" type="button" disabled>Join and sync</button>
+          <button id="back-setup" type="button" class="ghost">Back</button>
+        </div>
+      </section>
+
+      <section id="active" class="card hidden">
+        <div class="stats">
+          <strong id="stat-bookmarks">0</strong>
+          <span id="stat-detail" class="label"></span>
+        </div>
+        <p id="sync-warning" class="warn hidden"></p>
+        <div class="actions">
+          <button id="sync" type="button">Sync now</button>
+          <button id="show-phrase" type="button" class="secondary">Show sync phrase</button>
+        </div>
+
+        <div id="phrase-panel" class="phrase-panel hidden">
+          <p class="warn">Anyone with these words can read and change your bookmarks.</p>
+          <p id="phrase-view" class="phrase"></p>
+          <div class="actions">
+            <button id="copy-saved-phrase" type="button" class="secondary">Copy</button>
+            <button id="hide-phrase" type="button" class="secondary">Hide</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span id="server" class="server"></span>
+        <span class="links">
+          <button id="turn-off" type="button" class="link hidden">Turn off sync</button>
+          <a href="options.html" target="_blank">Settings</a>
+        </span>
+      </footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

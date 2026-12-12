@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Helium Bookmarks Sync Settings</title>
+    <link rel="stylesheet" href="popup.css" />
+    <style>
+      body {
+        min-width: 420px;
+        overflow: auto;
+        border-radius: 0;
+      }
+      main {
+        max-width: 520px;
+        margin: 32px auto;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .card .saved {
+        margin: 10px 0 0;
+        color: hsl(var(--ok));
+        font-size: 12px;
+      }
+      .danger h2 {
+        color: hsl(0 72% 46%);
+      }
+      button.destructive {
+        background: hsl(0 72% 46%);
+        color: #fff;
+      }
+      button.destructive:hover {
+        background: hsl(0 72% 40%);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="icons/icon128.png" alt="" width="44" height="44" />
+        <div>
+          <h1>Settings</h1>
+          <p id="subtitle">Helium Bookmarks Sync</p>
+        </div>
+      </header>
+
+      <p id="error" class="error hidden" role="alert"></p>
+
+      <section class="card">
+        <h2>Sync server</h2>
+        <p>The server only ever sees encrypted bookmarks.</p>
+        <label for="api-base">Server URL</label>
+        <input id="api-base" type="url" placeholder="http://127.0.0.1:8000" />
+        <button id="save" type="button">Save</button>
+        <p id="saved" class="saved hidden">Saved.</p>
+      </section>
+
+      <section id="danger" class="card danger hidden">
+        <h2>Delete synced data</h2>
+        <p>
+          Removes all encrypted bookmarks from the server and turns off sync on every device using
+          this phrase. Bookmarks already in your browsers are kept.
+        </p>
+        <button id="delete-remote" type="button" class="destructive">Delete from server</button>
+      </section>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

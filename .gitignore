@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+.idea/
+.vscode/
+backend/storage/database.sqlite
+backend/storage/database.sqlite-*
+backend/app
+backend/tmp/

@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Helium Bookmarks Sync",
+  "description": "Sync Helium bookmarks with your Helium Bookmarks account.",
+  "version": "0.4.0",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Helium Bookmarks Sync",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "alarms",
+    "bookmarks",
+    "clipboardWrite",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://127.0.0.1:8010/*",
+    "http://localhost:8000/*",
+    "http://localhost:8010/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}
