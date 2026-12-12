@@ -27,6 +27,7 @@ RUN mkdir -p storage/logs storage/framework storage/app && rm -f public/hot \
  && chmod +x /usr/local/bin/entrypoint.sh
 ENV SERVER_HOST=0.0.0.0 \
     SERVER_PORT=8000 \
+    APP_NAME="Helium Bookmarks Sync" \
     APP_ENV=production \
     APP_DEBUG=false \
     DATABASE_URL=sqlite:storage/database.sqlite
