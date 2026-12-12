@@ -6,3 +6,5 @@ backend/storage/database.sqlite
 backend/storage/database.sqlite-*
 backend/app
 backend/tmp/
+selfhost/.env
+*.zip

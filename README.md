@@ -10,6 +10,10 @@ Authentication is **phrase-based** (Brave-style): a 24-word sync phrase is your 
 - Anyone with the phrase can read and change your synced bookmarks.
 - If you lose the phrase, encrypted sync data cannot be recovered.
 
+## Self-hosting
+
+The extension syncs through `https://bookmarks.vblinden.dev` by default. To run your own sync server with Docker and automatic HTTPS, see [SELF_HOSTING.md](SELF_HOSTING.md). Privacy policy: [PRIVACY.md](PRIVACY.md).
+
 ## Stack
 
 - `backend/` — Laravel Go sync API (SQLite locally)
@@ -53,7 +57,7 @@ The server stores ciphertext only. Titles, URLs and folder structure never leave
 3. Open the popup and choose **Set up sync** or **I have a sync phrase**
 4. Sync runs a couple of seconds after every bookmark change. Changes from other devices arrive within a second or two through a long poll, with a 1-minute alarm as a fallback
 
-The default server is `http://127.0.0.1:8000`. Change it in Settings; servers other than localhost must use HTTPS and are granted host permission when you save.
+The default server is `https://bookmarks.vblinden.dev`. For local development, set it to `http://127.0.0.1:8000`. Change it in Settings; servers other than localhost must use HTTPS and are granted host permission when you save.
 
 ## How sync works
 
@@ -84,6 +88,7 @@ The phrase is kept in the extension's local storage so background sync can run. 
 ```
 helium-bookmarks/
   backend/       Laravel Go API
+  selfhost/      Docker Compose setup for self-hosting
   extension/     Chromium MV3 plugin
   README.md
 ```

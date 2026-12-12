@@ -1,0 +1,16 @@
+# Used when building with -f selfhost/Dockerfile (context: repository root).
+**/node_modules
+**/.env
+**/.DS_Store
+.git
+extension
+store-assets
+*.zip
+backend/app
+backend/tmp
+backend/public/build
+backend/public/hot
+backend/storage/database.sqlite*
+backend/storage/framework
+backend/storage/logs
+selfhost/.env

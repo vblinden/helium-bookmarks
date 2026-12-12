@@ -1,0 +1,38 @@
+# Helium Bookmarks sync server with automatic HTTPS (Caddy + Let's Encrypt).
+# See SELF_HOSTING.md in the repository root.
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: selfhost/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_URL: https://${DOMAIN}
+      # Caddy is the only proxy in front of the app.
+      TRUSTED_PROXIES: "*"
+    volumes:
+      - data:/srv/storage
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:
