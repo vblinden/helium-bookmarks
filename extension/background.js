@@ -1,7 +1,7 @@
 import { decryptPayload, deriveSyncKeys, encryptPayload, generatePhrase, isValidPhrase, normalizePhrase } from './crypto.js';
 import { assignOrderKeys, compareOrder, isOrderKey, keyBetween } from './ordering.js';
 
-const DEFAULT_API_BASE = 'http://127.0.0.1:8000';
+const DEFAULT_API_BASE = 'https://bookmarks.vblinden.dev';
 const SYNC_ALARM = 'helium-bookmarks-sync';
 // The server's maximum. Larger batches keep a first sync of a big library
 // within its per-minute request limit.
