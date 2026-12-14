@@ -71,9 +71,16 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           ZIP="helium-bookmarks-${VERSION}.zip"
           rm -f "$ZIP"
-          # Zip the *contents* of extension/ so manifest.json is at the zip root,
+          rm -rf dist-extension && mkdir dist-extension
+          cp -r extension/. dist-extension/
+          rm -f dist-extension/.DS_Store
+          # Strip localhost dev hosts from the published package; the repo
+          # manifest keeps them so local development works without extra grants.
+          node -e "const fs=require('fs');const p='dist-extension/manifest.json';const m=JSON.parse(fs.readFileSync(p,'utf8'));m.host_permissions=m.host_permissions.filter(h=>!/localhost|127\.0\.0\.1/.test(h));fs.writeFileSync(p,JSON.stringify(m,null,2)+'\n')"
+          # Zip the *contents* of the dir so manifest.json is at the zip root,
           # excluding macOS metadata.
-          (cd extension && zip -r "../${ZIP}" . -x '.DS_Store' '*/.DS_Store')
+          (cd dist-extension && zip -r "../${ZIP}" . -x '.DS_Store' '*/.DS_Store')
+          rm -rf dist-extension
           unzip -l "$ZIP"
           # Sanity check: manifest.json must be at the root of the archive.
           unzip -p "$ZIP" manifest.json | node -e "const m=JSON.parse(require('fs').readFileSync(0,'utf8')); if(m.version!=='$VERSION'){console.error('zip manifest mismatch');process.exit(1)}"
