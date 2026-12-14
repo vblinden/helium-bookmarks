@@ -1,0 +1,127 @@
+name: Release
+
+# Tag-driven releases: merge to master (which autodeploys bookmarks.vblinden.dev),
+# then bump extension/manifest.json and push a tag like v0.5.0.
+# The tag builds the extension zip, publishes the Docker image to GHCR,
+# creates a GitHub Release, and uploads to the Chrome Web Store.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write # create GitHub Releases
+  packages: write # push to GHCR
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version from tag
+        id: version
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Tag must look like v0.5.0, got: ${TAG}" >&2
+            exit 1
+          fi
+
+      - name: Check manifest version matches tag
+        run: |
+          MANIFEST_VERSION="$(node -p "require('./extension/manifest.json').version")"
+          if [ "$MANIFEST_VERSION" != "${{ steps.version.outputs.version }}" ]; then
+            echo "extension/manifest.json version ($MANIFEST_VERSION) does not match tag (${{ steps.version.outputs.version }})." >&2
+            echo "Bump manifest.json, merge to master, then re-tag." >&2
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+          cache-dependency-path: backend/go.sum
+
+      - name: Run backend tests
+        working-directory: backend
+        run: go test ./...
+
+      - name: Build extension zip
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          ZIP="helium-bookmarks-${VERSION}.zip"
+          rm -f "$ZIP"
+          # Zip the *contents* of extension/ so manifest.json is at the zip root,
+          # excluding macOS metadata.
+          (cd extension && zip -r "../${ZIP}" . -x '.DS_Store' '*/.DS_Store')
+          unzip -l "$ZIP"
+          # Sanity check: manifest.json must be at the root of the archive.
+          unzip -p "$ZIP" manifest.json | node -e "const m=JSON.parse(require('fs').readFileSync(0,'utf8')); if(m.version!=='$VERSION'){console.error('zip manifest mismatch');process.exit(1)}"
+          echo "ZIP=${ZIP}" >> "$GITHUB_ENV"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+
+      - name: Build and push server image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: selfhost/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "${{ steps.version.outputs.tag }}" \
+            --generate-notes \
+            "${ZIP?}"
+
+      - name: Upload to Chrome Web Store
+        if: ${{ secrets.CHROME_EXTENSION_ID != '' && secrets.CHROME_CLIENT_ID != '' && secrets.CHROME_CLIENT_SECRET != '' && secrets.CHROME_REFRESH_TOKEN != '' }}
+        env:
+          EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+        run: |
+          set -e
+          ACCESS_TOKEN="$(curl -s -X POST https://accounts.google.com/o/oauth2/token \
+            -d "client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}&refresh_token=${REFRESH_TOKEN}&grant_type=refresh_token" \
+            | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).access_token")"
+          if [ -z "$ACCESS_TOKEN" ] || [ "$ACCESS_TOKEN" = "undefined" ]; then
+            echo "Failed to get Chrome Web Store access token. Check CHROME_* secrets." >&2
+            exit 1
+          fi
+          # Upload the zip (draft).
+          curl -s -X PUT "https://www.googleapis.com/upload/chromewebstore/v1.1/items/${EXTENSION_ID}" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "x-goog-api-version: 2" \
+            -T "${ZIP?}" | tee upload.json
+          node -e "const r=JSON.parse(require('fs').readFileSync('upload.json','utf8')); if(r.uploadState!=='SUCCESS'){console.error('Web Store upload failed');process.exit(1)}"
+          # Publish the draft to testers/trusted users (or public, per listing settings).
+          curl -s -X POST "https://www.googleapis.com/chromewebstore/v1.1/items/${EXTENSION_ID}/publish" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "x-goog-api-version: 2" | tee publish.json
+          node -e "const r=JSON.parse(require('fs').readFileSync('publish.json','utf8')); if(r.status && !r.status.includes('OK')){console.error('Web Store publish failed');process.exit(1)}"

@@ -3,6 +3,10 @@
 
 services:
   app:
+    # Released images are published to GHCR on every v*.*.* tag.
+    # Pin a version: APP_VERSION=0.5.0 docker compose up -d
+    # Local build remains as fallback (e.g. `docker compose up -d --build`).
+    image: ghcr.io/vblinden/helium-bookmarks:${APP_VERSION:-latest}
     build:
       context: ..
       dockerfile: selfhost/Dockerfile
