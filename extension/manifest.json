@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Helium Bookmarks Sync",
   "description": "Sync Helium bookmarks with your Helium Bookmarks account.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Helium Bookmarks Sync",
