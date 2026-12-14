@@ -421,26 +421,11 @@ button.link:hover {
 /* Footer */
 footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-top: 12px;
   font-size: 12px;
-}
-
-footer .server {
-  color: hsl(var(--muted-foreground) / 0.8);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-footer .links {
-  display: flex;
-  gap: 14px;
-  flex: none;
 }
 
 footer a {

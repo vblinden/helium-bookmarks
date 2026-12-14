@@ -40,8 +40,6 @@ function render(status) {
   $('turn-off').classList.toggle('hidden', status.mode !== 'active');
   // The 24 words need the room; the footer isn't useful mid-setup anyway.
   document.querySelector('footer').classList.toggle('hidden', status.mode === 'reveal');
-  $('server').textContent = hostOf(status.apiBaseUrl);
-  $('server').title = status.apiBaseUrl;
 
   if (status.mode === 'active') {
     renderActive(status);
@@ -99,14 +97,6 @@ function renderActive(status) {
 
 function plural(n, word) {
   return n === 1 ? word : `${word}s`;
-}
-
-function hostOf(url) {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url || '';
-  }
 }
 
 const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
