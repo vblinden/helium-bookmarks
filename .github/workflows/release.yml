@@ -1,6 +1,6 @@
 name: Release
 
-# Tag-driven releases: merge to master (which autodeploys bookmarks.vblinden.dev),
+# Tag-driven releases: merge to main (which autodeploys bookmarks.vblinden.dev),
 # then bump extension/manifest.json and push a tag like v0.5.0.
 # The tag builds the extension zip, publishes the Docker image to GHCR,
 # creates a GitHub Release, and uploads to the Chrome Web Store.
@@ -99,7 +99,6 @@ jobs:
             "${ZIP?}"
 
       - name: Upload to Chrome Web Store
-        if: ${{ secrets.CHROME_EXTENSION_ID != '' && secrets.CHROME_CLIENT_ID != '' && secrets.CHROME_CLIENT_SECRET != '' && secrets.CHROME_REFRESH_TOKEN != '' }}
         env:
           EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
           CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
@@ -107,6 +106,10 @@ jobs:
           REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
         run: |
           set -e
+          if [ -z "$EXTENSION_ID" ] || [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ] || [ -z "$REFRESH_TOKEN" ]; then
+            echo "Chrome Web Store secrets not configured; skipping store upload."
+            exit 0
+          fi
           ACCESS_TOKEN="$(curl -s -X POST https://accounts.google.com/o/oauth2/token \
             -d "client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}&refresh_token=${REFRESH_TOKEN}&grant_type=refresh_token" \
             | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).access_token")"
